@@ -16,7 +16,7 @@
 - `src/main.ts`：用户名回退、信标状态机和重置。
 - `src/shared/runtime/bridge.ts`：Aigram canonical API bridge。
 - `src/style.css`：安全区、长用户名、信标和基线隔离。
-- `_qa/capture.mjs`：双尺寸、长用户名、完成态和基线自动验证。
+- `_qa/capture.mjs`：双尺寸、长用户名、平台桥真实姓名、完成态和基线自动验证。
 
 ## 3. 核心模块
 
@@ -25,7 +25,7 @@
 身份解析顺序为 `?user_name=` → `callAigramAPI()` 的
 `/note/telegram/user/get/info/by/telegram_id?telegram_id=…` → `AlterU`。
 资料主字段为 `data.name`，`data.user_name` 仅兼容。平台外固定展示 `AlterU`，
-不把仓库作者当玩家。
+不把仓库作者当玩家；资料体存在时不再额外用顶层状态字段阻断姓名。
 
 路线状态为 `progress: 0…3`。按压指针进入当前信标 36px 半径后推进；三个目标按序排列，完成后保留原渲染循环。`?baseline=1` 保留 `Upgrade / Version 5.5` 并隐藏产品 UI。
 

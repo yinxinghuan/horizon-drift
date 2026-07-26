@@ -2,8 +2,9 @@ import { chromium } from '/Users/yin/.cache/codex-runtimes/codex-primary-runtime
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(import.meta.dirname, '..')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const output = path.join(root, '_qa', 'ui')
 await mkdir(output, { recursive: true })
 const server = spawn(process.execPath, [
@@ -32,7 +33,7 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, hasTouch: true })
     page.on('pageerror', (error) => errors.push(`${viewport.name}: ${error.message}`))
-    await page.goto(`http://127.0.0.1:4191/?user_name=${encodeURIComponent('LONG HORIZON TRAVELLER 名字很长')}`, { waitUntil: 'networkidle' })
+    await page.goto(`http://127.0.0.1:4191/?user_name=${encodeURIComponent('LONG HORIZON TRAVELLER 名字很长')}`, { waitUntil: 'domcontentloaded' })
     await page.waitForTimeout(2600)
     await page.screenshot({ path: path.join(output, `${viewport.name}-start.png`) })
 
@@ -66,11 +67,37 @@ try {
       errors.push(`${viewport.name}: layout/identity failure ${JSON.stringify(state)}`)
     }
     await page.close()
+
+    const platformPage = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, hasTouch: true })
+    platformPage.on('pageerror', (error) => errors.push(`${viewport.name} platform: ${error.message}`))
+    await platformPage.addInitScript(() => {
+      Object.defineProperty(window, 'webkit', {
+        configurable: true,
+        value: { messageHandlers: { aigram: { postMessage(message) {
+          if (typeof message !== 'string' || !message.startsWith('callAPI-')) return
+          const payload = JSON.parse(atob(message.slice('callAPI-'.length)))
+          setTimeout(() => {
+            const callback = window[`__aigram_cb_${payload.request_id.replaceAll('-', '_')}`]
+            callback?.(JSON.stringify({
+              request_id: payload.request_id,
+              success: true,
+              data: { data: { name: '平台地平线玩家', head_url: '' } },
+            }))
+          }, 30)
+        } } } },
+      })
+    })
+    await platformPage.goto('http://127.0.0.1:4191/?api_origin=https%3A%2F%2Faigram.app&telegram_id=739201', { waitUntil: 'domcontentloaded' })
+    await platformPage.waitForFunction(() => document.body.dataset.visualReady === 'true')
+    const platformName = await platformPage.locator('.content__title').textContent()
+    if (platformName !== '平台地平线玩家') errors.push(`${viewport.name} platform: wrong identity ${platformName}`)
+    await platformPage.screenshot({ path: path.join(output, `${viewport.name}-platform-name.png`) })
+    await platformPage.close()
   }
 
   const baseline = await browser.newPage({ viewport: { width: 390, height: 844 } })
   baseline.on('pageerror', (error) => errors.push(`baseline: ${error.message}`))
-  await baseline.goto('http://127.0.0.1:4191/?baseline=1', { waitUntil: 'networkidle' })
+  await baseline.goto('http://127.0.0.1:4191/?baseline=1', { waitUntil: 'domcontentloaded' })
   await baseline.waitForTimeout(2600)
   await baseline.screenshot({ path: path.join(output, '390x844-baseline.png') })
   const baselineState = await baseline.evaluate(() => ({
