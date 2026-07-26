@@ -14,10 +14,23 @@ const guide = document.querySelector<HTMLElement>('.guide p')!
 const restart = document.querySelector<HTMLButtonElement>('.guide button')!
 const progressLabel = document.querySelector<HTMLElement>('.hud__progress')!
 const beacons = [...document.querySelectorAll<HTMLElement>('.route__beacon')]
+const overlay = document.querySelector<HTMLElement>('.overlay')!
 
 const copy = locale === 'zh'
   ? { subtitle: '描绘你的地平线', guide: '按住并穿过发光信标', done: '路线已留在地平线', restart: '重新描绘' }
   : { subtitle: 'Trace your horizon', guide: 'Hold and cross the glowing beacons', done: 'Your route lives on the horizon', restart: 'Trace again' }
+
+function handoffFirstFrame() {
+  if (document.body.dataset.visualReady === 'true') return
+  document.body.dataset.visualReady = 'true'
+  overlay.classList.add('is-ready')
+  const boot = document.querySelector<HTMLElement>('.boot-bridge')
+  boot?.classList.add('is-ready')
+  window.setTimeout(() => boot?.remove(), 480)
+}
+
+window.addEventListener('horizon-first-frame', handoffFirstFrame, { once: true })
+if ((window as unknown as { __horizonVisualReady?: boolean }).__horizonVisualReady) handoffFirstFrame()
 
 function fitName(name: string) {
   const clean = name.trim().slice(0, 36) || 'AlterU'

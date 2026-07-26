@@ -37,3 +37,6 @@
 - 调身份排版：`fitName()` 和 `--name-size` 分档。
 - 加存档/统计：在 `progress === 3` 分支异步接入，不能阻塞信标即时反馈。
 
+## 5. 启动交接
+
+`public/js/demo1.js` 首次 `renderer.render()` 后设置 `window.__horizonVisualReady` 并发送 `horizon-first-frame`。`src/main.ts` 同时支持事件和早到 flag，随后设置 `body[data-visual-ready=true]`，让原 overlay 与内联启动桥同步淡出。交接依据真实帧，不使用固定延时猜测。

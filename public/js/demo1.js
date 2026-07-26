@@ -10,6 +10,7 @@ function createLandscape(params){
 
   var scene, renderer, camera;
   var terrain;
+  var paletteReady = false;
 
   var mouse = { x:0, y:0, xDamped:0, yDamped:0 };
   var isMobile = typeof window.orientation !== 'undefined'
@@ -94,6 +95,7 @@ function createLandscape(params){
     new THREE.TextureLoader().load( params.palleteImage, function(texture){
       terrain.material.uniforms.pallete.value = texture;
       terrain.material.needsUpdate = true;
+      paletteReady = true;
     });
   }
 
@@ -151,6 +153,7 @@ function createLandscape(params){
     
   }
 
+  var visualReadySent = false
   function render(){
     requestAnimationFrame(render)
     if (document.hidden) return
@@ -166,6 +169,11 @@ function createLandscape(params){
 
 
     renderer.render(scene, camera)
+    if (!visualReadySent && paletteReady) {
+      visualReadySent = true
+      window.__horizonVisualReady = true
+      window.dispatchEvent(new CustomEvent('horizon-first-frame'))
+    }
 
   }
 

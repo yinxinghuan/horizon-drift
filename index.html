@@ -10,9 +10,19 @@
 		<meta name="keywords" content="three.js, javascript, webgl, animation, landscape, interactive, demo" />
 		<meta name="author" content="Codrops" />
 		<link rel="stylesheet" type="text/css" href="./src/style.css" />
+		<style>
+			html,body{margin:0;min-height:100%;background:#0b1415}
+			.boot-bridge{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(#0b1415 0,#1d3031 58%,#0b1415 100%);color:#fff;pointer-events:auto;transition:opacity .4s ease,visibility .4s}
+			.boot-bridge.is-ready{opacity:0;visibility:hidden;pointer-events:none}
+			.boot-bridge__core{text-align:center;font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.22em}
+			.boot-bridge__mark{width:104px;height:36px;margin:0 auto 18px;border-bottom:1px solid #f3eb8a;clip-path:polygon(0 100%,24% 48%,43% 83%,63% 28%,100% 100%);background:rgba(243,235,138,.3);animation:hd-boot 1.2s ease-in-out infinite alternate}
+			@keyframes hd-boot{to{transform:scaleY(.7);opacity:.52}}
+			@media(prefers-reduced-motion:reduce){.boot-bridge__mark{animation:none}}
+		</style>
 		<script>document.documentElement.className="js";var supportsCssVars=function(){var e,t=document.createElement("style");return t.innerHTML="root: { --tmp-var: bold; }",document.head.appendChild(t),e=!!(window.CSS&&window.CSS.supports&&window.CSS.supports("font-weight","var(--tmp-var)")),t.parentNode.removeChild(t),e};supportsCssVars()||alert("Please view this demo in a modern browser that supports CSS Variables.");</script>
 	</head>
 	<body>
+		<div class="boot-bridge" role="status" aria-live="polite"><div class="boot-bridge__core"><div class="boot-bridge__mark" aria-hidden="true"></div>HORIZON DRIFT</div></div>
 		<main>
 			<div class="content">
 				<canvas class="landscape"></canvas>
