@@ -1,4 +1,4 @@
-import { callAigramAPI, isInAigram, telegramId } from './shared/runtime/bridge'
+import { callAigramAPI, isInAigramNow, getTelegramId } from './shared/runtime/bridge'
 
 const params = new URLSearchParams(location.search)
 const baseline = params.get('baseline') === '1'
@@ -46,10 +46,10 @@ function fitName(name: string) {
 async function resolveName() {
   const queryName = params.get('user_name')?.trim()
   let platformName = ''
-  if (!queryName && isInAigram && telegramId) {
+  if (!queryName && isInAigramNow() && getTelegramId()!) {
     try {
       const profile = await callAigramAPI<{ retcode: number; data?: { name?: string; user_name?: string } }>(
-        `/note/telegram/user/get/info/by/telegram_id?telegram_id=${telegramId}`,
+        `/note/telegram/user/get/info/by/telegram_id?telegram_id=${getTelegramId()!}`,
         'GET',
       )
       platformName = profile?.data?.name?.trim() || profile?.data?.user_name?.trim() || ''
